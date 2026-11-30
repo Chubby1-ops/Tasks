@@ -67,25 +67,61 @@
       if(app && !app.innerHTML){
         app.innerHTML = '<div style="padding:20px;font-family:sans-serif;background:#fff;color:#111"><h2>TASK did not start</h2><p>app.js did not run. Check that app.js ends with <b>render();</b> and has
 
-    <!-- CLEANER - hides placeholders + demo texts -->
+    <!-- CLEANER V3 - STRONGEST - deletes placeholders -->
 <script>
 (function(){
-  var BAD = ["MONETAG ZONE","MONETAG","Demo notice","UI concept only","Simple rewards demo","No password required in this demo","Progress indicator for your demo","points are stored only in this browser"];
-  function clean(){
-    document.querySelectorAll("div,section,p,span,small").forEach(function(el){
-      if(el.children.length > 0) return;
-      var t = el.textContent || "";
-      for(var i=0;i<BAD.length;i++){
-        if(t.indexOf(BAD[i]) !== -1){
-          var box = el.closest("div");
-          if(box) box.style.display = "none";
-          el.style.display = "none";
+  var BAD = ["MONETAG ZONE","MONETAG","Demo notice","UI concept","Simple rewards demo","No password required","Progress indicator for your demo","points are stored only","stored only in this browser","shown as a UI concept"];
+
+  function isBadText(t){
+    if(!t) return false;
+    t = t.toUpperCase();
+    for(var i=0;i<BAD.length;i++){
+      if(t.indexOf(BAD[i].toUpperCase()) !== -1) return true;
+    }
+    return false;
+  }
+
+  function kill(){
+    // 1. Find every text node with bad word
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [];
+    var n;
+    while(n = walker.nextNode()){ nodes.push(n); }
+
+    for(var k=0;k<nodes.length;k++){
+      var txt = nodes[k];
+      if(!isBadText(txt.nodeValue)) continue;
+      var el = txt.parentElement;
+      if(!el) continue;
+
+      // 2. Climb up max 5 levels to find the box, but NEVER kill #app
+      var box = el;
+      for(var u=0; u<5; u++){
+        if(!box || box.id === "app" || box.tagName === "BODY") break;
+        // If this box text is small (just the placeholder), na am be the box
+        if((box.textContent||"").length < 600){
           break;
         }
+        box = box.parentElement;
       }
+      if(!box || box.id === "app" || box.tagName === "BODY") continue;
+
+      // 3. DELETE am
+      box.remove();
+    }
+
+    // 4. Also kill by class name - any class with monetag / ad-slot / placeholder / demo-banner
+    document.querySelectorAll('[class*="monetag" i],[class*="ad-slot" i],[class*="ad-placeholder" i],[class*="demo-banner" i],[id*="monetag" i]').forEach(function(e){
+      if(e.id !== "app") e.remove();
     });
   }
-  clean();
-  setInterval(clean, 1000);
+
+  kill();
+  setInterval(kill, 500);
+  if(window.MutationObserver){
+    new MutationObserver(kill).observe(document.body, {childList:true, subtree:true, characterData:true});
+  }
+  // Also run after every click / navigation
+  document.addEventListener("click", function(){ setTimeout(kill, 300); setTimeout(kill, 1000); });
 })();
 </script>
