@@ -2053,3 +2053,16 @@ function drawOutput() {
 
 render();
 
+ad=function(){return ""};
+setInterval(()=>{
+document.querySelectorAll(".ad-slot").forEach(e=>e.remove());
+let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+let n;while(n=w.nextNode()){
+let t=n.nodeValue||"";
+if(t.includes("demo")||t.includes("Demo")||t.includes("MONETAG")||t.includes("UI concept")||t.includes("as a UI concept")){
+let p=n.parentElement;if(p)p.style.display="none";
+}
+if(t.includes("Total demo points"))n.nodeValue=t.replace("Total demo points","Total points");
+if(t.includes("DAILY VERIFICATION"))n.nodeValue=t.replace("DAILY VERIFICATION","DAILY SUMMARY");
+}
+},500);
