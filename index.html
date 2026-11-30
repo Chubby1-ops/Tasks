@@ -66,3 +66,26 @@
       var app = document.getElementById('app');
       if(app && !app.innerHTML){
         app.innerHTML = '<div style="padding:20px;font-family:sans-serif;background:#fff;color:#111"><h2>TASK did not start</h2><p>app.js did not run. Check that app.js ends with <b>render();</b> and has
+
+    <!-- CLEANER - hides placeholders + demo texts -->
+<script>
+(function(){
+  var BAD = ["MONETAG ZONE","MONETAG","Demo notice","UI concept only","Simple rewards demo","No password required in this demo","Progress indicator for your demo","points are stored only in this browser"];
+  function clean(){
+    document.querySelectorAll("div,section,p,span,small").forEach(function(el){
+      if(el.children.length > 0) return;
+      var t = el.textContent || "";
+      for(var i=0;i<BAD.length;i++){
+        if(t.indexOf(BAD[i]) !== -1){
+          var box = el.closest("div");
+          if(box) box.style.display = "none";
+          el.style.display = "none";
+          break;
+        }
+      }
+    });
+  }
+  clean();
+  setInterval(clean, 1000);
+})();
+</script>
