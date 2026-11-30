@@ -21,6 +21,20 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+  apiKey: "AIzaSyBVTtH1Fl-i8KANxj9GgFIGBinspenSXmo",
+  authDomain: "task-a8c7d.firebaseapp.com",
+  projectId: "task-a8c7d",
+  storageBucket: "task-a8c7d.firebasestorage.app",
+  messagingSenderId: "1080376970958",
+  appId: "1:1080376970958:web:dfc97628261166fa300a9f"
+};
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+</script>
   <script src="app.js"></script>
 </body>
 </html>
