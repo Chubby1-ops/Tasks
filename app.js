@@ -220,30 +220,19 @@ function verification(){
   return `TASK-${h.toString(16).slice(0,4).toUpperCase()}-${(h>>>8).toString(16).slice(0,4).toUpperCase()}`;
 }
 function output(){
-  shell(`<main class="content">${head("Your Output")}<div class="card" id="outputCard"><div class="row"><div class="brand">T<span>A</span>SK</div><span class="pill">POINTS SUMMARY</span></div><h2 style="font:700 20px Poppins;margin:20px 0 4px">@${user.username}</h2><div class="muted">Total demo points</div><div class="points" style="color:var(--deep)">${fmt(user.points)}</div><div class="row"><div><div class="muted">DAILY VERIFICATION</div><b>${verification()}</b></div><canvas id="qr" width="100" height="100"></canvas></div><div class="watermark">TASK — @${user.username}<br>Generated: ${new Date().toLocaleString()}</div><div class="notice">Frontend demo verification only.</div></div><div class="card"><h3 class="section-title">Daily points · Last 7 days</h3><canvas id="pointsChart" height="190"></canvas></div><button class="primary" id="downloadBtn">Download summary image</button></main>`);
-  const btn=$("#downloadBtn");
-  if(btn) btn.onclick=()=>{
-    const card=$("#outputCard");
-    if(window.html2canvas && card){
-      html2canvas(card).then(c=>{const a=document.createElement("a");a.download="task-summary.png";a.href=c.toDataURL();a.click();toast("Image downloaded.");});
-    } else toast("Image download not available.");
-  };
+  shell(`<main class="content">${head("Your Output")}<div class="card"><div class="brand">T<span>A</span>SK</div><h2>@${user.username}</h2><div class="muted">Total demo points</div><div class="points">${fmt(user.points)}</div><div class="muted">DAILY VERIFICATION</div><b>${verification()}</b><div class="notice">Frontend demo verification only.</div></div><div class="card"><h3>Last 7 days</h3><div id="weekList"></div></div></main>`);
 }
 function drawOutput(){
-  try{
-    const q=$("#qr");
-    if(q && window.QRCode) QRCode.toCanvas(q, verification(), {width:100, margin:1});
-    const c=$("#pointsChart");
-    if(c && window.Chart){
-      if(chart) chart.destroy();
-      const labels=[], data=[];
-      for(let i=6;i>=0;i--){
-        const d=new Date(); d.setDate(d.getDate()-i);
-        labels.push(d.toLocaleDateString("en-NG",{weekday:"short"}));
-        data.push(user.history[d.toISOString().slice(0,10)]||0);
-      }
-      chart=new Chart(c,{type:"bar",data:{labels:labels,datasets:[{data:data,backgroundColor:"#00c853"}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
-    }
-  }catch(e){ console.log("output draw skipped", e); }
+  var list = document.getElementById("weekList");
+  if(!list) return;
+  var html = "";
+  for(var i=6;i>=0;i--){
+    var d = new Date(); d.setDate(d.getDate()-i);
+    var k = d.toISOString().slice(0,10);
+    var day = d.toLocaleDateString("en-NG",{weekday:"short"});
+    var pts = user.history[k] || 0;
+    html += "<div class='row'><span>"+day+"</span><b>"+pts+" pts</b></div>";
+  }
+  list.innerHTML = html;
 }
 render();
