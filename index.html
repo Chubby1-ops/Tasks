@@ -16,25 +16,52 @@
 <body>
   <div id="app"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Show error instead of white screen -->
+  <script>
+    window.addEventListener('error', function(e){
+      var app = document.getElementById('app');
+      if(app && !app.innerHTML){
+        app.innerHTML = '<div style="padding:20px;font-family:sans-serif;color:#111;background:#fff"><h2>App failed to load</h2><p>' + (e.message || 'Script error') + '</p><p style="color:#666;font-size:13px">Check questions.js / passages.js / app.js for a cut or missing bracket.</p></div>';
+      }
+    });
+  </script>
+
   <script src="questions.js"></script>
   <script src="passages.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <!-- Firebase - guarded, so if e fail, app go still load -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script>
-  const firebaseConfig = {
-  apiKey: "AIzaSyBVTtH1Fl-i8KANxj9GgFIGBinspenSXmo",
-  authDomain: "task-a8c7d.firebaseapp.com",
-  projectId: "task-a8c7d",
-  storageBucket: "task-a8c7d.firebasestorage.app",
-  messagingSenderId: "1080376970958",
-  appId: "1:1080376970958:web:dfc97628261166fa300a9f"
-};
-  firebase.initializeApp(firebaseConfig);
-  const db = firebase.firestore();
-</script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    var db = null;
+    try {
+      var firebaseConfig = {
+        apiKey: "PASTE_YOUR_API_KEY_HERE",
+        authDomain: "task-a8c7d.firebaseapp.com",
+        projectId: "task-a8c7d",
+        storageBucket: "task-a8c7d.firebasestorage.app",
+        messagingSenderId: "PASTE_YOUR_SENDER_ID_HERE",
+        appId: "PASTE_YOUR_APP_ID_HERE"
+      };
+      if (typeof firebase !== "undefined") {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+      }
+    } catch(e) {
+      console.log("Firebase skipped", e);
+      db = null;
+    }
+  </script>
+
   <script src="app.js"></script>
-</body>
-</html>
+
+  <!-- Safety: if app.js no run, show this -->
+  <script>
+    setTimeout(function(){
+      var app = document.getElementById('app');
+      if(app && !app.innerHTML){
+        app.innerHTML = '<div style="padding:20px;font-family:sans-serif;background:#fff;color:#111"><h2>TASK did not start</h2><p>app.js did not run. Check that app.js ends with <b>render();</b> and has
